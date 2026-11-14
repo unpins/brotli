@@ -8,9 +8,10 @@
 
   inputs.unpins-lib.url = "github:unpins/nix-lib";
 
-  # Single CLI (`brotli`, `-d` to decompress) — plain single-binary, no
-  # multicall. Portable CMake C, no Unix-only headers, so Windows goes via
-  # mingw, not Cosmopolitan.
+  # One program (`brotli`, `-d` to decompress). `multicall` below declares
+  # just that one program, only to route every build — the `.exe` included —
+  # through the unpin-llvm engine. Windows is the engine's mingw cross
+  # (clang/lld + UCRT), not Cosmopolitan.
   #
   # nixpkgs installs library man3 pages (constants/decode/encode/types.h.3)
   # beside brotli.1; ship only the tool, so `tune` drops man3 on every target
@@ -19,12 +20,11 @@
   outputs = { self, unpins-lib }:
     let
       ulib = unpins-lib.lib;
-      # prune library man3 pages + wire the native test suite. Kept as a
-      # drv->drv tune (not a bare attr override) so doCheck can read the
-      # build/host platforms off the derivation.
+      # Prune the library man3 pages; state the test gate explicitly.
       tune = drv: drv.overrideAttrs (old: {
-        # Run brotli's ctest roundtrip suite on native runners; auto-skips on
-        # every cross the build host can't execute. 12/12 pass under static-musl.
+        # nixpkgs already runs brotli's ctest suite under this same gate
+        # (stdenv ands doCheck with canExecute); stated here so the suite keeps
+        # running if nixpkgs stops enabling it. 12/12 pass under static-musl.
         doCheck = drv.stdenv.buildPlatform.canExecute drv.stdenv.hostPlatform;
         postInstall = (old.postInstall or "") + "\n" + ''
           for o in $outputs; do
