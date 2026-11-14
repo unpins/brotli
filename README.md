@@ -47,6 +47,6 @@ The [Releases](https://github.com/unpins/brotli/releases) page has standalone bi
 
 - **Platforms:** Linux, macOS, Windows.
 - **Single binary:** `brotli` both compresses and (with `-d`) decompresses, so there is no multicall to assemble.
-- **Tests:** brotli's own ctest roundtrip suite runs on every build the runner can execute (12/12 under static-musl). The crosses it cannot run are covered by the `--version` smoke only.
+- **Tests:** brotli's ctest roundtrip suite runs on native builds and on linux-i686 (0 failures under static-musl) and is skipped on cross targets the build host can't execute: Windows and darwin-x86_64 get only the `--version` smoke, and linux-ppc64le, linux-riscv64 and linux-armv7l are only compiled.
 - **Man pages:** the `brotli.1` page is embedded; read it with `unpin man brotli`. The `libbrotli` C API pages (`decode.h.3`, `encode.h.3`, …) are not — this binary ships the program, not a linkable library.
 
